@@ -1,0 +1,74 @@
+{
+  "title": "버스 위치와 지도 갱신",
+  "lang": "ko",
+  "theme": "lab",
+  "target": 90,
+  "label": "기술 발표　 /　설명용 예시",
+  "slides": [
+    {
+      "id": "cover",
+      "title": "버스는 이미 출발했는데\n지도는 아직 정류장",
+      "subtitle": "위치 갱신 간격과 화면 지연",
+      "seconds": 8,
+      "speech": [
+        "오늘은 버스 위치의 갱신 간격에 대해서 발표하겠습니다."
+      ]
+    },
+    {
+      "id": "motion",
+      "title": "같은 버스, 서로 다른 갱신 간격",
+      "group": "관찰",
+      "seconds": 30,
+      "pause": 6,
+      "cue": "두 줄에서 초록 점이 같은 위치에 오면 P로 멈추고 파란 원까지의 간격을 비교한다.",
+      "emphasis": [
+        "마지막 위치"
+      ],
+      "speech": [
+        "버스가 일정한 속도로 이동하는 상황을 가정했습니다. 초록 점은 실제 버스이고 파란 원은 지도에 표시한 마지막 위치입니다.",
+        "위쪽 지도는 4초마다, 아래쪽은 1초마다 위치를 바꿉니다. 잠깐 멈춰 보면 같은 버스라도 화면에 남은 위치는 다릅니다."
+      ],
+      "takeaway": "다음 정보가 도착할 때까지 지도에 남는 이전 위치",
+      "scene": "<div style=\"width:100%\"><div style=\"text-align:right;font-size:22px\"><span style=\"color:#118774\">● 실제 위치</span>　<b>○ 지도 위치</b>　·　시뮬레이션</div><svg viewBox=\"0 0 1260 355\" role=\"img\" aria-label=\"4초와 1초 간격으로 위치를 표시한 버스\"><style>@keyframes run{from{transform:translateX(0)}to{transform:translateX(920px)}}.bus,.ping{animation:run 12s linear infinite}.ping{fill:none;stroke:var(--accent);stroke-width:6;animation-timing-function:steps(3)}.bus{fill:#118774}.fast{animation-timing-function:steps(12)}</style><g transform=\"translate(0,0)\"><text x=\"0\" y=\"102\" fill=\"var(--ink)\" font-weight=\"700\">4초 간격</text><path d=\"M170 93H1170\" stroke=\"var(--soft)\" stroke-width=\"36\" stroke-linecap=\"round\"/><path d=\"M170 93H1170\" stroke=\"var(--sub)\" stroke-dasharray=\"12 15\" stroke-width=\"2\"/><circle class=\"ping \" cx=\"200\" cy=\"93\" r=\"26\"/><circle class=\"bus\" cx=\"200\" cy=\"93\" r=\"16\"/></g><g transform=\"translate(0,160)\"><text x=\"0\" y=\"102\" fill=\"var(--ink)\" font-weight=\"700\">1초 간격</text><path d=\"M170 93H1170\" stroke=\"var(--soft)\" stroke-width=\"36\" stroke-linecap=\"round\"/><path d=\"M170 93H1170\" stroke=\"var(--sub)\" stroke-dasharray=\"12 15\" stroke-width=\"2\"/><circle class=\"ping fast\" cx=\"200\" cy=\"93\" r=\"26\"/><circle class=\"bus\" cx=\"200\" cy=\"93\" r=\"16\"/></g></svg></div>"
+    },
+    {
+      "id": "distance",
+      "title": "시속 36 km로 달릴 때 갱신 직전의 거리 차이",
+      "group": "비교",
+      "seconds": 27,
+      "speech": [
+        "시속 36킬로미터는 초당 10미터입니다. 이 속도라면 한 번 갱신하고 4초 뒤에는 버스가 40미터를 이동합니다.",
+        "간격을 1초로 줄이면 그 사이에 이동하는 거리는 10미터로 줄어듭니다. 여기서는 통신 시간과 위치 측정 오차를 제외했습니다."
+      ],
+      "panels": [
+        {
+          "heading": "4초 간격",
+          "metric": "40 m",
+          "items": [
+            "초속 10 m × 4초"
+          ]
+        },
+        {
+          "heading": "1초 간격",
+          "metric": "10 m",
+          "items": [
+            "초속 10 m × 1초"
+          ]
+        }
+      ],
+      "takeaway": "일정한 속도에서 갱신 간 이동 거리 = 속력 × 갱신 간격"
+    },
+    {
+      "id": "choice",
+      "title": "허용 거리로 갱신 간격 결정",
+      "group": "적용",
+      "seconds": 17,
+      "speech": [
+        "지도와 버스의 거리 차이를 20미터 이내로 유지하려면 이 예시에서는 2초 이내로 갱신해야 합니다. 실제 서비스에서는 통신 시간까지 함께 고려해야 합니다."
+      ],
+      "scene": "<div><h3>허용 거리 20 m · 속력 10 m/s</h3><ul><li data-step>허용 거리 ÷ 속력 = 20 m ÷ 10 m/s</li><li data-step><b>최대 갱신 간격 2초</b></li></ul></div>",
+      "cue": "화살표로 계산식과 결과를 순서대로 공개한다.",
+      "takeaway": "실제 서비스에서는 통신 지연과 측위 오차도 고려"
+    }
+  ]
+}

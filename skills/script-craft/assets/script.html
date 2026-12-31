@@ -1,0 +1,56 @@
+<!doctype html><html lang="@@LANG@@"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>@@TITLE@@ · 대본</title>
+<style>
+*{box-sizing:border-box}body{max-width:950px;margin:0 auto;padding:22px 4% 15vh;color:#122136;word-break:keep-all;font:18px/1.6 Pretendard,'Malgun Gothic',system-ui,sans-serif}h1,h2{line-height:1.35;letter-spacing:-.03em}h1{font-size:32px}h2{font-size:25px;margin:7px 0 18px}p{font-size:var(--size,22px);line-height:1.72;margin:14px 0}b,small,output{color:#1552d0;font-weight:700}article{border-top:1px solid #bbc8d7;padding:27px 0;scroll-margin-top:var(--gap,140px)}article.current small{background:#ffedbb}aside{padding:11px 15px;font-size:16px;background:#eff5ff;color:#345679;border-left:3px solid #1552d0}body.clean aside{display:none}header{color:#52647c}nav{position:sticky;top:0;background:white;padding:12px 0;display:flex;flex-wrap:wrap;align-items:center;gap:7px;z-index:1;border-bottom:1px solid #dde3ed}
+button,select{font:inherit;color:inherit;font-size:15px;padding:6px 10px;background:white;border:1px solid #bcc9db;border-radius:6px;cursor:pointer;max-width:100%}select{max-width:225px}#start{background:#1552d0;color:white}output{font-variant-numeric:tabular-nums;font-size:16px}output.late{color:#aa3100}summary{cursor:pointer}details{font-size:16px;margin:15px 0}#report{white-space:pre-line}button:disabled{opacity:.45} @media(max-width:600px){select{max-width:145px}button,select{font-size:14px;padding:5px 7px}h1{font-size:25px}h2{font-size:21px}}
+@media print{nav,details{display:none}article{break-inside:avoid}body{padding:0}p{font-size:13pt}}
+</style><body>
+<header><b>발표 대본</b><h1>@@TITLE@@</h1>배분 @@TOTAL@@　·　원고 추정 @@EST@@　·　제한 @@GOAL@@</header>
+<nav><select id="pick" aria-label="장 선택"></select><button id="prev">←</button><button id="next">→</button><button id="start">연습 시작</button><button id="save">기록 저장</button><button id="reset">초기화</button><button id="cue">메모 숨기기</button><button id="less">가−</button><button id="more">가+</button><output id="clock"></output></nav>
+<details id="history"><summary>연습 기록 · 이 브라우저에만 저장</summary><div id="report"></div><button id="download">기록 내려받기</button></details>
+<main>@@TEXT@@</main>
+<script>
+(()=>{
+const $=s=>document.getElementById(s),pages=[...document.querySelectorAll('article')],nav=document.querySelector('nav')
+const key='rehearsal:'+document.title+':'+pages.map(p=>p.dataset.id).join('-')
+const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
+let i=0,spent=pages.map(()=>0),last=null,size=22,history=[],stored=true
+try{history=JSON.parse(localStorage.getItem(key)||'[]')}catch{stored=false}
+function report(){
+ $('report').textContent=(stored?'':'브라우저 저장 불가 · 닫기 전 파일로 내려받으세요.\n')+(history.length?history.map(r=>r.date+'　총 '+fmt(r.total)+'　'+(r.rate?'연습 속도 '+r.rate+'자/분 (시연 포함)':'부분 연습')+'\n'+r.slides.map((s,n)=>(n+1)+'장 '+fmt(s.time)+' / '+fmt(s.target)).join('　')).join('\n\n'):'저장된 기록 없음')
+}
+function tick(){
+ if(last!==null){const now=performance.now();spent[i]+=(now-last)/1000;last=now}
+ const limit=+pages[i].dataset.sec
+ $('clock').textContent=(i+1)+'장 '+fmt(spent[i])+' / '+fmt(limit)+'　전체 '+fmt(spent.reduce((a,b)=>a+b))
+ $('clock').classList.toggle('late',spent[i]>limit)
+ $('save').disabled=!spent.some(x=>x>0)
+}
+function jump(n,scroll=true){
+ tick();i=Math.max(0,Math.min(pages.length-1,n));$('pick').value=i
+ pages.forEach((p,j)=>p.classList.toggle('current',i===j))
+ $('prev').disabled=i===0;$('next').disabled=i===pages.length-1
+ tick();document.body.style.setProperty('--gap',nav.offsetHeight+5+'px')
+ if(scroll)pages[i].scrollIntoView({block:'start'})
+}
+pages.forEach((p,n)=>{$('pick').add(new Option((n+1)+' '+p.querySelector('h2').textContent,n));p.onclick=()=>jump(n,false)})
+$('pick').onchange=e=>jump(+e.target.value)
+$('prev').onclick=()=>jump(i-1);$('next').onclick=()=>jump(i+1)
+function pause(){tick();last=null;$('start').textContent='계속'}
+$('start').onclick=()=>{if(last!==null)pause();else{last=performance.now();$('start').textContent='일시정지';jump(i)}}
+$('save').onclick=()=>{
+ pause()
+ const total=spent.reduce((a,b)=>a+b),chars=pages.reduce((a,p)=>a+Number(p.dataset.count),0)
+ history.unshift({date:new Date().toLocaleString(),total,rate:spent.every(s=>s>=1)?Math.round(60*chars/total):null,slides:pages.map((p,n)=>({id:p.dataset.id,time:spent[n],target:+p.dataset.sec}))})
+ history=history.slice(0,20)
+ try{localStorage.setItem(key,JSON.stringify(history));stored=true}catch{stored=false}
+ report();$('history').open=true;$('history').scrollIntoView({block:'center'})
+}
+$('download').onclick=()=>{const a=document.createElement('a');a.download='rehearsal.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(history,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$('reset').onclick=()=>{pause();spent.fill(0);jump(0);$('start').textContent='연습 시작'}
+$('cue').onclick=()=>{$('cue').textContent=document.body.classList.toggle('clean')?'메모 보기':'메모 숨기기'}
+function resize(k){size=Math.min(42,Math.max(16,size+k));document.body.style.setProperty('--size',size+'px')}
+$('less').onclick=()=>resize(-2);$('more').onclick=()=>resize(2)
+addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowRight')jump(i+1);if(e.key==='ArrowLeft')jump(i-1)})
+report();jump(0,false);setInterval(tick,200)
+})()
+</script></body></html>

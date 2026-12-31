@@ -1,0 +1,4 @@
+interface:
+  display_name: "Script Craft"
+  short_description: "자연스러운 발표 대본 작성과 슬라이드별 시간 관리 및 발표 연습"
+  default_prompt: "Use $script-craft to write a timed spoken script and create a standalone rehearsal page."

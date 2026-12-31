@@ -1,0 +1,4 @@
+interface:
+  display_name: "Slide Craft"
+  short_description: "디자인 선택부터 동적 비교와 오프라인 HTML 발표자료 제작까지"
+  default_prompt: "Use $slide-craft to make an offline HTML presentation from my material. Ask about the design if unspecified."
